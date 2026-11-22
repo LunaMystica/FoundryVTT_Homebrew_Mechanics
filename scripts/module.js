@@ -1,4 +1,4 @@
-import { endurance, soul, meters, meterColors, tracker, dev, chatLog } from './index.js';
+import { endurance, soul, meters, meterColors, meterAnimations, tracker, dev, chatLog } from './index.js';
 import { EnduranceBreakConfig } from './endurance/break-config.js';
 import { damageTypeFeatures } from './endurance/damage-type-features.js';
 import { ValuesConfig } from './values/values-config.js';
@@ -253,6 +253,20 @@ Hooks.once('i18nInit', () => {
 			type: String,
 			default: '',
 			onChange: () => meters.applyColors(),
+		});
+	}
+
+	// Per-bar fill animation (Endurance / Soul). Open sheets re-render on change.
+	for (const { key, label } of meterAnimations.meters) {
+		game.settings.register('xeno-homebrew-mechanics', `meter-animation-${key}`, {
+			name: game.i18n.format('XHM.Settings.MeterAnimation.Name', { label }),
+			hint: game.i18n.format('XHM.Settings.MeterAnimation.Hint', { label }),
+			scope: 'world',
+			config: true,
+			type: String,
+			choices: meterAnimations.choices,
+			default: 'scroll',
+			onChange: () => meters.refreshSheets(),
 		});
 	}
 });

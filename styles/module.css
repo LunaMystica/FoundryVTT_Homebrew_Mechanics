@@ -376,6 +376,188 @@
 	margin: 0;
 }
 
+/* ── Bar fill animations (both layouts) ───────────────────────────────────── */
+
+/* Ported from misthero's dnd5e-item-resources (MIT, see bar-animations/LICENSE.txt).
+   `Meters._animClass` adds `hbm-anim hbm-anim--<key>` to the bar from the
+   `meter-animation-<meter>` setting. Each variant only sets `--hbm-anim-*`
+   variables; one shared rule paints them onto the fill — Tidy's quadrone
+   `::before` (longhands override its `background` shorthand) or the classic
+   `.hbm-meter__fill`. The gradient runs dark → meter colour → dark, so the
+   colour settings / actor accent tint still drive the animated bar. */
+.hbm-bar--endurance,
+.hbm-meter--endurance {
+	--hbm-anim-color: var(--hbm-color-endurance);
+}
+.hbm-bar--soul,
+.hbm-meter--soul {
+	--hbm-anim-color: var(--hbm-color-soul);
+}
+
+.hbm-anim {
+	--hbm-anim-first: color-mix(in srgb, var(--hbm-anim-color, #8a40c7) 55%, #000);
+	--hbm-anim-gradient: linear-gradient(
+		to right,
+		var(--hbm-anim-first),
+		var(--hbm-anim-color, #8a40c7),
+		var(--hbm-anim-first)
+	);
+	--hbm-anim-image: none;
+	--hbm-anim-size: 200% 100%, 200% 100%;
+	--hbm-anim-position: 0 0;
+	--hbm-anim-repeat: repeat;
+	--hbm-anim-keyframes: hbm-anim-scroll;
+	--hbm-anim-duration: 5s;
+	--hbm-anim-shadow: none;
+}
+
+.tidy5e-sheet.application.quadrone .meter.hbm-bar.hbm-anim::before,
+.tidy5e-sheet .hbm-meter.hbm-anim .hbm-meter__fill {
+	background-color: transparent;
+	background-image: var(--hbm-anim-image), var(--hbm-anim-gradient);
+	background-size: var(--hbm-anim-size);
+	background-position: var(--hbm-anim-position);
+	background-repeat: var(--hbm-anim-repeat);
+	background-blend-mode: overlay;
+	box-shadow: var(--hbm-anim-shadow);
+	animation: var(--hbm-anim-keyframes) var(--hbm-anim-duration) linear infinite;
+}
+
+/* Classic tracks are thin; give animated ones a little more room to show texture. */
+.tidy5e-sheet .hbm-meter.hbm-anim .hbm-meter__track {
+	height: 10px;
+}
+
+/* Image variants: texture over the gradient. GIFs animate themselves; only the
+   static textures (energy / bubbles / stars) are moved by keyframes.
+   `:where` keeps this at single-class specificity so the variants below win. */
+.hbm-anim:where([class*='hbm-anim--img-']) {
+	--hbm-anim-size: 200px auto, 200% auto;
+	--hbm-anim-keyframes: none;
+	--hbm-anim-duration: 20s;
+	--hbm-anim-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+}
+
+.hbm-anim--img-energy {
+	--hbm-anim-image: url('bar-animations/energy.png');
+	--hbm-anim-keyframes: hbm-anim-rise;
+}
+.hbm-anim--img-energy-h {
+	--hbm-anim-image: url('bar-animations/energy.png');
+	--hbm-anim-size: 100px auto, 200% auto;
+	--hbm-anim-keyframes: hbm-anim-drift;
+}
+.hbm-anim--img-bubbles {
+	--hbm-anim-image: url('bar-animations/bubbles.png');
+	--hbm-anim-keyframes: hbm-anim-rise;
+}
+.hbm-anim--img-star {
+	--hbm-anim-image: url('bar-animations/seamless-energy-clouds.jpg');
+	--hbm-anim-keyframes: hbm-anim-rise;
+}
+.hbm-anim--img-fire {
+	--hbm-anim-image: url('bar-animations/fire-slow.gif');
+	--hbm-anim-size: 50px auto, 200% auto;
+	--hbm-anim-position: bottom left, 0 0;
+	--hbm-anim-repeat: repeat-x;
+}
+.hbm-anim--img-blood {
+	--hbm-anim-image: url('bar-animations/bloodbw.gif');
+	--hbm-anim-size: 100px auto, 200% auto;
+	--hbm-anim-position: bottom left, 0 0;
+	--hbm-anim-repeat: repeat-x;
+}
+.hbm-anim--img-matrix {
+	--hbm-anim-image: url('bar-animations/matrix2.gif');
+	--hbm-anim-size: 100px auto, 200% auto;
+	--hbm-anim-position: top left, 0 0;
+	--hbm-anim-repeat: repeat-x;
+}
+.hbm-anim--img-particles {
+	--hbm-anim-image: url('bar-animations/particles.gif');
+	--hbm-anim-size: 200% auto, 200% auto;
+	--hbm-anim-position: right center, 0 0;
+	--hbm-anim-repeat: repeat-x;
+}
+.hbm-anim--img-alien {
+	--hbm-anim-image: url('bar-animations/alienFluid.gif');
+	--hbm-anim-size: max(100%, 300px) auto, 200% auto;
+	--hbm-anim-position: 0 10%, 0 0;
+}
+.hbm-anim--img-waves {
+	--hbm-anim-image: url('bar-animations/waves.gif');
+	--hbm-anim-size: 100% auto, 200% auto;
+	--hbm-anim-position: 50%, 0 0;
+}
+.hbm-anim--img-snow {
+	--hbm-anim-image: url('bar-animations/snow.gif');
+	--hbm-anim-size: max(100%, 300px) auto, 200% auto;
+	--hbm-anim-position: 0 50%, 0 0;
+}
+.hbm-anim--img-liquid {
+	--hbm-anim-image: url('bar-animations/liquid.gif');
+	--hbm-anim-size: max(100%, 300px) auto, 200% auto;
+	--hbm-anim-position: 50%, 0 0;
+}
+.hbm-anim--img-cyber {
+	--hbm-anim-image: url('bar-animations/cyberlight.gif');
+	--hbm-anim-size: max(100%, 300px) auto, 200% auto;
+	--hbm-anim-position: 50%, 0 0;
+}
+.hbm-anim--img-smoke {
+	--hbm-anim-image: url('bar-animations/smoke.gif');
+	--hbm-anim-size: 200% auto, 200% auto;
+	--hbm-anim-position: 50%, 0 0;
+}
+.hbm-anim--img-vortex {
+	--hbm-anim-image: url('bar-animations/vortex.gif');
+	--hbm-anim-size: max(100%, 200px) 60px, 100% auto;
+	--hbm-anim-position: 50%, 0 0;
+}
+.hbm-anim--img-flux {
+	--hbm-anim-image: url('bar-animations/flux.gif');
+	--hbm-anim-size: max(100%, 200px) 60px, 100% auto;
+	--hbm-anim-position: 50%, 0 0;
+}
+
+@keyframes hbm-anim-scroll {
+	from {
+		background-position: 0 0;
+	}
+	to {
+		background-position: -200% 0;
+	}
+}
+
+/* energy / bubbles / stars: texture drifts upward. */
+@keyframes hbm-anim-rise {
+	from {
+		background-position: 0 0;
+	}
+	to {
+		background-position: 0 -400px;
+	}
+}
+
+/* energy (horizontal): texture drifts sideways, gradient stays put. */
+@keyframes hbm-anim-drift {
+	from {
+		background-position: 0 0;
+	}
+	to {
+		background-position:
+			800px -200px,
+			0 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tidy5e-sheet.application.quadrone .meter.hbm-bar.hbm-anim::before,
+	.tidy5e-sheet .hbm-meter.hbm-anim .hbm-meter__fill {
+		animation: none;
+	}
+}
+
 /* ── Critically-low warning (pulsing red glow) ────────────────────────────── */
 
 @keyframes hbm-critical-pulse {

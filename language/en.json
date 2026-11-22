@@ -41,6 +41,28 @@
 				"Name": "{label} Meter Color",
 				"Hint": "Override the {label} meter colour. Leave blank to use the Tidy theme default."
 			},
+			"MeterAnimation": {
+				"Name": "{label} Meter Animation",
+				"Hint": "Animated fill for the {label} bar on Tidy5e sheets (classic and new layouts). Colours follow the {label} meter colour.",
+				"None": "None",
+				"Scroll": "Scroll",
+				"Energy": "Energy",
+				"EnergyH": "Energy (Horizontal)",
+				"Bubbles": "Bubbles",
+				"Star": "Stars",
+				"Fire": "Fire",
+				"Blood": "Blood",
+				"Matrix": "Matrix",
+				"Particles": "Particles",
+				"Alien": "Ooze",
+				"Waves": "Waves",
+				"Snow": "Snow",
+				"Liquid": "Liquid",
+				"Cyber": "Cyber",
+				"Smoke": "Smoke",
+				"Vortex": "Vortex",
+				"Flux": "Flux"
+			},
 			"Tracker": {
 				"Name": "Combat Tracker Endurance",
 				"Hint": "Shows each combatant's Endurance (and weaknesses) on the combat tracker."

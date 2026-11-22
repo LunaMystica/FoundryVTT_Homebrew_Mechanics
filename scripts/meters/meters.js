@@ -56,6 +56,38 @@ const COLORS = [
 	},
 ];
 
+/**
+ * Fill animations for the bar meters, ported from misthero's dnd5e-item-resources
+ * (MIT; images in `styles/bar-animations/`). Keys become `hbm-anim--<key>` classes
+ * styled in `module.css`; values are i18n keys. `none` keeps the plain fill.
+ */
+const BAR_ANIMATIONS = {
+	none: 'XHM.Settings.MeterAnimation.None',
+	scroll: 'XHM.Settings.MeterAnimation.Scroll',
+	'img-energy': 'XHM.Settings.MeterAnimation.Energy',
+	'img-energy-h': 'XHM.Settings.MeterAnimation.EnergyH',
+	'img-bubbles': 'XHM.Settings.MeterAnimation.Bubbles',
+	'img-star': 'XHM.Settings.MeterAnimation.Star',
+	'img-fire': 'XHM.Settings.MeterAnimation.Fire',
+	'img-blood': 'XHM.Settings.MeterAnimation.Blood',
+	'img-matrix': 'XHM.Settings.MeterAnimation.Matrix',
+	'img-particles': 'XHM.Settings.MeterAnimation.Particles',
+	'img-alien': 'XHM.Settings.MeterAnimation.Alien',
+	'img-waves': 'XHM.Settings.MeterAnimation.Waves',
+	'img-snow': 'XHM.Settings.MeterAnimation.Snow',
+	'img-liquid': 'XHM.Settings.MeterAnimation.Liquid',
+	'img-cyber': 'XHM.Settings.MeterAnimation.Cyber',
+	'img-smoke': 'XHM.Settings.MeterAnimation.Smoke',
+	'img-vortex': 'XHM.Settings.MeterAnimation.Vortex',
+	'img-flux': 'XHM.Settings.MeterAnimation.Flux',
+};
+
+/** Bar meters that get a `meter-animation-<key>` setting (charge meters have no fill). */
+const ANIMATED_METERS = METERS.filter((m) => m.type === 'bar').map(({ modifier, name }) => ({
+	key: modifier,
+	label: name,
+}));
+
 /** How strongly the actor's accent colour tints the base hue (0–1). */
 const ACCENT_TINT = 0.15;
 
@@ -281,7 +313,7 @@ class Meters {
 		const tag = editable ? 'button' : 'div';
 
 		return `
-			<div class="meter progress hbm-bar hbm-bar--${modifier}${pct === 0 ? ' empty' : ''}${critical ? ' hbm-critical' : ''}" style="--bar-percentage: ${pct}%" data-item-id="${item.id}" data-max="${max}" role="meter" aria-valuenow="${value}" aria-valuemax="${max}" aria-label="${name}">
+			<div class="meter progress hbm-bar hbm-bar--${modifier}${pct === 0 ? ' empty' : ''}${critical ? ' hbm-critical' : ''}${this._animClass(modifier)}" style="--bar-percentage: ${pct}%" data-item-id="${item.id}" data-max="${max}" role="meter" aria-valuenow="${value}" aria-valuemax="${max}" aria-label="${name}">
 				<${tag} class="label pointer hbm-bar__label"${editable ? ' type="button"' : ''}>
 					<span class="hbm-bar__name">${name}</span>
 					<span class="hbm-bar__nums"><span class="value">${value}</span><span class="separator">/</span><span class="max">${max}</span></span>
@@ -304,7 +336,7 @@ class Meters {
 			: `<span class="hbm-meter__value">${value}</span>`;
 
 		return `
-			<div class="hbm-meter hbm-meter--${modifier}${critical ? ' hbm-critical' : ''}" data-item-id="${item.id}" data-max="${max}">
+			<div class="hbm-meter hbm-meter--${modifier}${critical ? ' hbm-critical' : ''}${this._animClass(modifier)}" data-item-id="${item.id}" data-max="${max}">
 				<div class="hbm-meter__head">
 					<span class="hbm-meter__label">${name}</span>
 					<span class="hbm-meter__count">${input}<span class="hbm-meter__sep">/</span><span class="hbm-meter__max">${max}</span></span>
@@ -313,6 +345,30 @@ class Meters {
 					<div class="hbm-meter__fill" style="width:${pct}%"></div>
 				</div>
 			</div>`;
+	}
+
+	/**
+	 * The animation classes for a bar (leading space included), from the
+	 * `meter-animation-<modifier>` setting. Empty for `none` or an unknown key.
+	 *
+	 * @param {string} modifier
+	 * @returns {string}
+	 */
+	_animClass(modifier) {
+		const anim = game.settings.get('xeno-homebrew-mechanics', `meter-animation-${modifier}`);
+		return anim && anim !== 'none' && anim in BAR_ANIMATIONS ? ` hbm-anim hbm-anim--${anim}` : '';
+	}
+
+	/**
+	 * Re-renders every open actor sheet so a changed meter setting shows at once.
+	 * Covers ApplicationV2 sheets (v13 Tidy) and legacy `ui.windows` (v12).
+	 */
+	refreshSheets() {
+		const apps = new Set([
+			...(foundry.applications?.instances?.values() ?? []),
+			...Object.values(ui.windows ?? {}),
+		]);
+		for (const app of apps) if (app.document?.documentName === 'Actor' && app.rendered) app.render();
 	}
 
 	// ── Markup: charges (pips / stars) ─────────────────────────────────────────────
@@ -474,3 +530,6 @@ export const meters = new Meters();
 
 /** Themeable meter colours; consumed by `module.js` for settings + the picker UI. */
 export const meterColors = COLORS;
+
+/** Animatable bar meters + animation choices; consumed by `module.js` for settings. */
+export const meterAnimations = { meters: ANIMATED_METERS, choices: BAR_ANIMATIONS };
